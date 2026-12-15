@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only this site's own files and the YouTube privacy-mode player may load. Injected or third-party scripts are blocked. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <title>Private Player</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Private Player</h1>
+      <p class="sub">Paste a YouTube link and it plays here, with no cookies and no tracking scripts.</p>
+    </header>
+
+    <!-- Shown when someone opens an encrypted share link -->
+    <section id="unlock" class="card" hidden>
+      <h2>Someone shared a private video with you</h2>
+      <p class="muted">Enter the password they gave you to play it.</p>
+      <form id="unlock-form" class="row" autocomplete="off">
+        <label for="unlock-pass" class="visually-hidden">Password</label>
+        <input id="unlock-pass" type="password" autocomplete="off" placeholder="Password">
+        <button type="submit" id="unlock-btn">Unlock</button>
+      </form>
+      <p id="unlock-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <form id="form" class="row" autocomplete="off">
+      <label for="url" class="visually-hidden">YouTube link</label>
+      <input id="url" type="text" inputmode="url" spellcheck="false" autocomplete="off"
+             autocapitalize="off" autocorrect="off" placeholder="Paste a YouTube link">
+      <button type="submit">Play</button>
+    </form>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section id="player-wrap" class="player" hidden>
+      <div class="frame" id="frame"></div>
+      <div class="actions">
+        <button type="button" id="share-toggle" class="ghost">Make a private share link</button>
+        <button type="button" id="clear" class="ghost">Close video</button>
+      </div>
+
+      <div id="share" class="card" hidden>
+        <p class="muted">The link is encrypted with a password. Without the password, nobody (including bots, link previews and this site’s host) can tell which video it is. Send the password separately from the link.</p>
+        <form id="share-form" class="row" autocomplete="off">
+          <label for="share-pass" class="visually-hidden">Password for the link</label>
+          <input id="share-pass" type="password" autocomplete="new-password" placeholder="Choose a password (8+ characters)">
+          <button type="submit" id="share-btn">Create link</button>
+        </form>
+        <div id="share-out" class="row" hidden>
+          <label for="share-link" class="visually-hidden">Share link</label>
+          <input id="share-link" type="text" readonly>
+          <button type="button" id="share-copy">Copy</button>
+        </div>
+        <p id="share-error" class="error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <details class="about">
+      <summary>How is this private?</summary>
+      <ul>
+        <li><strong>The video is never in the address bar.</strong> It never appears in your browser history, and it isn’t in the page a bot or scraper downloads. The link box clears as soon as the video starts.</li>
+        <li><strong>Share links are encrypted</strong> (AES-256-GCM, password-derived key). The encrypted part sits after the <code>#</code>, which browsers never send to any server, and it can’t be read without the password.</li>
+        <li><strong>No third-party code.</strong> The page loads no analytics, ads, fonts or outside scripts, and sets no cookies. A strict Content Security Policy blocks anything else, including scripts a host tries to inject.</li>
+        <li><strong>Not indexed.</strong> Search engines and AI crawlers are told not to index or archive the site.</li>
+        <li><strong>Privacy-mode player.</strong> Videos load from <code>youtube-nocookie.com</code>, only when you press Play. In Chrome and Edge the player runs in a <em>credentialless</em> frame, so it can’t see your existing YouTube cookies and what it stores is wiped when the tab closes. YouTube receives only this site’s name as the referrer.</li>
+        <li><strong>On the network</strong>, everything is HTTPS: your Wi-Fi or internet provider can see that you’re using YouTube, but not which video.</li>
+        <li><strong>What can still see it:</strong> Google/YouTube itself (it has to send you the video), browser extensions you’ve allowed to read this site, and anyone looking at your screen.</li>
+      </ul>
+    </details>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
